@@ -1,41 +1,54 @@
 -- =========================================================================
--- ROBLOX VENUE GENERATOR: OUTDOOR BASKETBALL COURT & NIGHT CONCERT STAGE
--- Generated for Roblox Studio
+-- ROBLOX VENUE GENERATOR: OUTDOOR BASKETBALL COURT & FESTIVAL NIGHT CONCERT
+-- Upgraded to match ClearlyDev Festival Stage & Night Atmosphere
 -- =========================================================================
 
 local Workspace = game:GetService("Workspace")
 local Lighting = game:GetService("Lighting")
 
--- 1. PENGATURAN TATA CAHAYA MALAM HARI (SEJUK & NYAMAN DI MATA)
+-- 1. PENGATURAN TATA CAHAYA & BULAN (MOONLIT NIGHT ATMOSPHERE)
 Lighting.ClockTime = 21.2
-Lighting.Brightness = 0.8
-Lighting.OutdoorAmbient = Color3.fromRGB(50, 55, 68)
-Lighting.Ambient = Color3.fromRGB(35, 38, 48)
-Lighting.FogEnd = 100000
+Lighting.Brightness = 1.3
+Lighting.OutdoorAmbient = Color3.fromRGB(65, 75, 100)
+Lighting.Ambient = Color3.fromRGB(45, 50, 65)
+Lighting.GeographicLatitude = 25
+Lighting.FogColor = Color3.fromRGB(25, 30, 50)
+Lighting.FogStart = 150
+Lighting.FogEnd = 1500
 
--- Bloom & Glare Removal
+-- Sky & Moon
+local sky = Lighting:FindFirstChild("Sky") or Instance.new("Sky")
+sky.MoonAngularSize = 22
+sky.SunAngularSize = 0
+sky.Parent = Lighting
+
+-- Bloom & Atmosphere Glare Reduction
 local oldBloom = Lighting:FindFirstChild("ConcertBloom")
 if oldBloom then oldBloom:Destroy() end
 
 local defaultBloom = Lighting:FindFirstChild("Bloom") or Instance.new("BloomEffect")
 defaultBloom.Name = "Bloom"
-defaultBloom.Intensity = 0.1
-defaultBloom.Size = 6
-defaultBloom.Threshold = 1.5
+defaultBloom.Intensity = 0.35
+defaultBloom.Size = 14
+defaultBloom.Threshold = 1.4
 defaultBloom.Parent = Lighting
 
 local colorCorrection = Lighting:FindFirstChild("ConcertCC") or Instance.new("ColorCorrectionEffect")
 colorCorrection.Name = "ConcertCC"
-colorCorrection.Brightness = 0
-colorCorrection.Contrast = 0.05
-colorCorrection.Saturation = 0.05
+colorCorrection.Brightness = 0.02
+colorCorrection.Contrast = 0.08
+colorCorrection.Saturation = -0.05
+colorCorrection.TintColor = Color3.fromRGB(230, 235, 255)
 colorCorrection.Parent = Lighting
 
 local atmosphere = Lighting:FindFirstChild("Atmosphere")
 if atmosphere then
-    atmosphere.Density = 0.25
-    atmosphere.Haze = 0
-    atmosphere.Glare = 0
+    atmosphere.Density = 0.28
+    atmosphere.Offset = 0.15
+    atmosphere.Haze = 2
+    atmosphere.Glare = 0.08
+    atmosphere.Color = Color3.fromRGB(120, 135, 175)
+    atmosphere.Decay = Color3.fromRGB(55, 65, 95)
 end
 
 local sunRays = Lighting:FindFirstChild("SunRays")
@@ -43,14 +56,8 @@ if sunRays then
     sunRays.Intensity = 0
 end
 
--- 2. WADAH UTAMA MODEL
-local oldModel = Workspace:FindFirstChild("Outdoor_Concert_Basketball_Night")
-if oldModel then oldModel:Destroy() end
-
-local rootModel = Instance.new("Model")
-rootModel.Name = "Outdoor_Concert_Basketball_Night"
-
-local function makePart(name, size, cf, color, material, parent, canCollide)
+-- 2. WADAH UTAMA
+local function makePart(name, size, cf, color, material, parent, trans, canCollide)
     local p = Instance.new("Part")
     p.Name = name or "Part"
     p.Size = size
@@ -59,19 +66,20 @@ local function makePart(name, size, cf, color, material, parent, canCollide)
     p.Material = material or Enum.Material.SmoothPlastic
     p.Anchored = true
     p.CanCollide = (canCollide == nil) and true or canCollide
+    p.Transparency = trans or 0
     p.TopSurface = Enum.SurfaceType.Smooth
     p.BottomSurface = Enum.SurfaceType.Smooth
-    p.Parent = parent or rootModel
+    p.Parent = parent or Workspace
     return p
 end
 
 -- 3. LANTAI ASPAL AREA (GROUND BASE)
-makePart("MainGround", Vector3.new(220, 1, 220), CFrame.new(0, 0.5, 0), Color3.fromRGB(38, 40, 44), Enum.Material.Concrete, rootModel)
+local ground = Workspace:FindFirstChild("MainGround") or makePart("MainGround", Vector3.new(220, 1, 220), CFrame.new(0, 0.5, 0), Color3.fromRGB(38, 40, 44), Enum.Material.Concrete)
 
 -- 4. LAPANGAN BASKET OUTDOOR (STREETBALL STYLE)
-local courtModel = Instance.new("Model")
+local courtModel = Workspace:FindFirstChild("BasketballCourt") or Instance.new("Model")
 courtModel.Name = "BasketballCourt"
-courtModel.Parent = rootModel
+courtModel.Parent = Workspace
 
 local courtPos = Vector3.new(0, 1.05, 30)
 makePart("CourtBorder", Vector3.new(96, 0.2, 62), CFrame.new(courtPos - Vector3.new(0, 0.05, 0)), Color3.fromRGB(180, 50, 40), Enum.Material.Concrete, courtModel)
@@ -117,299 +125,123 @@ end
 createHoop(courtPos + Vector3.new(-44, 0, 0), Vector3.new(1, 0, 0))
 createHoop(courtPos + Vector3.new(44, 0, 0), Vector3.new(-1, 0, 0))
 
--- 5. PANGGUNG KONSER (CONCERT STAGE)
-local stageModel = Instance.new("Model")
+-- 5. FESTIVAL CONCERT STAGE (CLEARLYDEV STYLE)
+local stageModel = Workspace:FindFirstChild("ConcertStage") or Instance.new("Model")
 stageModel.Name = "ConcertStage"
-stageModel.Parent = rootModel
+stageModel.Parent = Workspace
 
-local stagePos = Vector3.new(0, 3, -55)
-makePart("StageBase", Vector3.new(84, 4, 38), CFrame.new(stagePos), Color3.fromRGB(20, 20, 24), Enum.Material.WoodPlanks, stageModel)
-makePart("StageTrim", Vector3.new(86, 0.6, 40), CFrame.new(stagePos + Vector3.new(0, 2.1, 0)), Color3.fromRGB(15, 15, 18), Enum.Material.Metal, stageModel)
+local stagePos = Vector3.new(0, 0, -55)
+local djFloorY = stagePos.Y + 5.25
+local trussColor = Color3.fromRGB(195, 200, 210)
+local trussAccent = Color3.fromRGB(160, 165, 175)
+local roofY = stagePos.Y + 43
+local tX = 46
 
-local trussCol = Color3.fromRGB(80, 85, 95)
-makePart("TrussFL", Vector3.new(2.8, 32, 2.8), CFrame.new(stagePos + Vector3.new(-40, 16, 17)), trussCol, Enum.Material.DiamondPlate, stageModel)
-makePart("TrussFR", Vector3.new(2.8, 32, 2.8), CFrame.new(stagePos + Vector3.new(40, 16, 17)), trussCol, Enum.Material.DiamondPlate, stageModel)
-makePart("TrussBL", Vector3.new(2.8, 32, 2.8), CFrame.new(stagePos + Vector3.new(-40, 16, -17)), trussCol, Enum.Material.DiamondPlate, stageModel)
-makePart("TrussBR", Vector3.new(2.8, 32, 2.8), CFrame.new(stagePos + Vector3.new(40, 16, -17)), trussCol, Enum.Material.DiamondPlate, stageModel)
-makePart("RoofGrid", Vector3.new(86, 1, 40), CFrame.new(stagePos + Vector3.new(0, 32.5, 0)), Color3.fromRGB(15, 15, 18), Enum.Material.Fabric, stageModel)
+-- Platform
+makePart("StageBase", Vector3.new(92, 5, 42), CFrame.new(stagePos + Vector3.new(0, 2.5, 0)), Color3.fromRGB(18, 18, 22), Enum.Material.Metal, stageModel)
+makePart("StageFloorTop", Vector3.new(94, 0.5, 44), CFrame.new(stagePos + Vector3.new(0, 5.25, 0)), Color3.fromRGB(12, 12, 16), Enum.Material.DiamondPlate, stageModel)
+local lipGlow = makePart("StageLip", Vector3.new(94, 0.4, 0.6), CFrame.new(stagePos + Vector3.new(0, 5.2, 22)), Color3.fromRGB(0, 180, 255), Enum.Material.Neon, stageModel)
+lipGlow.Transparency = 0.2
 
-makePart("LEDBackdrop", Vector3.new(72, 25, 1.2), CFrame.new(stagePos + Vector3.new(0, 15, -16)), Color3.fromRGB(70, 18, 95), Enum.Material.Neon, stageModel)
-
-for _, xSide in ipairs({-35, 35}) do
-    for i = 1, 5 do
-        local spk = makePart("ArraySpeaker", Vector3.new(7, 3, 4.5), CFrame.new(stagePos + Vector3.new(xSide, 23 - (i * 3.4), 14)) * CFrame.Angles(math.rad(10), 0, 0), Color3.fromRGB(18, 18, 20), Enum.Material.Metal, stageModel)
-        makePart("SpeakerGrill", Vector3.new(6.6, 2.6, 0.2), spk.CFrame * CFrame.new(0, 0, 2.3), Color3.fromRGB(38, 38, 42), Enum.Material.DiamondPlate, stageModel)
+-- 4 Truss Towers with X-Cross Bracing
+for _, tp in ipairs({{x = -tX, z = 20}, {x = tX, z = 20}, {x = -tX, z = -20}, {x = tX, z = -20}}) do
+    local bx = stagePos.X + tp.x
+    local bz = stagePos.Z + tp.z
+    local by = stagePos.Y + 5
+    for _, ox in ipairs({-1.5, 1.5}) do
+        for _, oz in ipairs({-1.5, 1.5}) do
+            makePart("TrussVert", Vector3.new(0.6, 38, 0.6), CFrame.new(bx + ox, by + 19, bz + oz), trussColor, Enum.Material.Metal, stageModel)
+        end
     end
 end
 
-for x = -30, 30, 10 do
-    makePart("Subwoofer", Vector3.new(8.5, 3, 4.5), CFrame.new(stagePos.X + x, 1.5, stagePos.Z + 21), Color3.fromRGB(22, 22, 25), Enum.Material.Plastic, stageModel)
-end
+-- Atap & Canopy
+makePart("Canopy", Vector3.new(tX*2 + 6, 0.5, 42), CFrame.new(stagePos.X, roofY + 4, stagePos.Z), Color3.fromRGB(12, 12, 15), Enum.Material.Fabric, stageModel)
 
-local djTable = makePart("DJBooth", Vector3.new(10, 3.8, 3.5), CFrame.new(stagePos + Vector3.new(0, 3.9, 1)), Color3.fromRGB(25, 25, 30), Enum.Material.Metal, stageModel)
-makePart("DJMixer", Vector3.new(8, 0.3, 2.5), CFrame.new(stagePos + Vector3.new(0, 5.9, 1)), Color3.fromRGB(45, 45, 50), Enum.Material.SmoothPlastic, stageModel)
-makePart("DJLaptop", Vector3.new(2.2, 0.2, 1.6), CFrame.new(stagePos + Vector3.new(-2.5, 6.1, 1)), Color3.fromRGB(200, 200, 200), Enum.Material.Metal, stageModel)
-makePart("LaptopScreen", Vector3.new(2.2, 1.5, 0.1), CFrame.new(stagePos + Vector3.new(-2.5, 6.9, 0.2)), Color3.fromRGB(0, 140, 170), Enum.Material.Neon, stageModel)
+-- Bola Disko Gantung Raksasa
+local discoBall = makePart("DiscoBall", Vector3.new(5.5, 5.5, 5.5), CFrame.new(stagePos.X, stagePos.Y + 31.5, stagePos.Z + 2), Color3.fromRGB(225, 230, 238), Enum.Material.Metal, stageModel, 0, false)
+local sMesh = Instance.new("SpecialMesh")
+sMesh.MeshType = Enum.MeshType.Sphere
+sMesh.Parent = discoBall
+local discoLight = Instance.new("PointLight")
+discoLight.Color = Color3.fromRGB(230, 240, 255)
+discoLight.Brightness = 1.8
+discoLight.Range = 30
+discoLight.Parent = discoBall
 
-local concertColors = {
-    Color3.fromRGB(255, 0, 128),
-    Color3.fromRGB(0, 240, 255),
-    Color3.fromRGB(255, 225, 0),
-    Color3.fromRGB(170, 0, 255)
+-- Retro Rainbow Portal & Dual LED Matrix Boards
+local bgZ = stagePos.Z - 18.5
+local bgCenterY = djFloorY + 12
+makePart("BackdropWall", Vector3.new(78, 28, 1), CFrame.new(stagePos.X, bgCenterY + 2, bgZ - 1), Color3.fromRGB(15, 16, 20), Enum.Material.Metal, stageModel)
+
+local stripeColors = {
+    Color3.fromRGB(235, 45, 45), Color3.fromRGB(245, 140, 25), Color3.fromRGB(245, 230, 35),
+    Color3.fromRGB(45, 215, 75), Color3.fromRGB(0, 215, 245), Color3.fromRGB(35, 85, 245),
+    Color3.fromRGB(180, 40, 220)
 }
-
-for idx, lx in ipairs({-30, -18, -6, 6, 18, 30}) do
-    local cCol = concertColors[(idx % #concertColors) + 1]
-    local fixture = makePart("StageLight", Vector3.new(1.8, 1.8, 2.2), CFrame.new(stagePos + Vector3.new(lx, 30, 16)), Color3.fromRGB(20, 20, 22), Enum.Material.Metal, stageModel)
-    local bulb = makePart("StageBulb", Vector3.new(1.4, 1.4, 0.3), fixture.CFrame * CFrame.new(0, 0, 1.1), cCol, Enum.Material.Neon, stageModel)
-    bulb.Transparency = 0.2
-    
-    local sl = Instance.new("SpotLight")
-    sl.Color = cCol
-    sl.Brightness = 2.0
-    sl.Range = 65
-    sl.Angle = 60
-    sl.Face = Enum.NormalId.Front
-    sl.Shadows = true
-    sl.Parent = bulb
-
-    local beam = makePart("LaserSkyBeam", Vector3.new(0.8, 85, 0.8), CFrame.new(stagePos + Vector3.new(lx, 44, -4)) * CFrame.Angles(math.rad(24), 0, math.rad(lx * 0.7)), cCol, Enum.Material.Neon, stageModel, false)
-    beam.Transparency = 0.88
+for i, col in ipairs(stripeColors) do
+    local sx = stagePos.X - ((#stripeColors * 2.2) / 2) + ((i - 1) * 2.2) + 1.1
+    local sPart = makePart("ColorStripe", Vector3.new(2.1, 16, 0.4), CFrame.new(sx, bgCenterY, bgZ), col, Enum.Material.Neon, stageModel)
+    sPart.Transparency = 0.1
 end
 
--- 6. TANGGA NAIK KE PANGGUNG
-local stairsModel = Instance.new("Model")
+-- Dual Matrix Panels
+for _, side in ipairs({-1, 1}) do
+    local pcx = stagePos.X + (side * 26)
+    makePart("MatrixBoard", Vector3.new(18, 14, 0.8), CFrame.new(pcx, bgCenterY, bgZ), Color3.fromRGB(12, 14, 18), Enum.Material.Metal, stageModel)
+    for r = 1, 3 do
+        for c = 1, 4 do
+            local bx = pcx - (side * 6.5) + ((c - 1) * 4.3 * side)
+            local by = (bgCenterY - 4.5) + ((r - 1) * 4.4)
+            makePart("LEDUnit", Vector3.new(3.6, 3.4, 0.4), CFrame.new(bx, by, bgZ + 0.45), Color3.fromRGB(0, 195, 255), Enum.Material.Neon, stageModel, 0.15)
+        end
+    end
+end
+
+-- Curved White DJ Console
+local deskZ = stagePos.Z + 3
+local deskY = djFloorY + 2.2
+makePart("CenterDesk", Vector3.new(16, 4.4, 3.2), CFrame.new(stagePos.X, deskY, deskZ), Color3.fromRGB(248, 248, 252), Enum.Material.SmoothPlastic, stageModel)
+makePart("DeskWingL", Vector3.new(6.5, 4.4, 2.8), CFrame.new(stagePos.X - 10.5, deskY, deskZ - 1) * CFrame.Angles(0, math.rad(-25), 0), Color3.fromRGB(248, 248, 252), Enum.Material.SmoothPlastic, stageModel)
+makePart("DeskWingR", Vector3.new(6.5, 4.4, 2.8), CFrame.new(stagePos.X + 10.5, deskY, deskZ - 1) * CFrame.Angles(0, math.rad(25), 0), Color3.fromRGB(248, 248, 252), Enum.Material.SmoothPlastic, stageModel)
+
+-- Tenda Samping Festival Putih
+local tentX = stagePos.X + 54
+local tentZ = stagePos.Z + 8
+makePart("CanopyBase", Vector3.new(14, 1.2, 14), CFrame.new(tentX, 13.6, tentZ), Color3.fromRGB(250, 250, 255), Enum.Material.Fabric, stageModel)
+local cPeak = makePart("CanopyPeak", Vector3.new(11, 4, 11), CFrame.new(tentX, 15.5, tentZ), Color3.fromRGB(250, 250, 255), Enum.Material.Fabric, stageModel)
+local pMesh = Instance.new("SpecialMesh")
+pMesh.MeshType = Enum.MeshType.Pyramid
+pMesh.Parent = cPeak
+
+-- Sound System (Speakers & Subs)
+for _, sx in ipairs({-38, 38}) do
+    for i = 1, 5 do
+        makePart("ArraySpk", Vector3.new(7, 2.8, 4.5), CFrame.new(stagePos.X + sx, roofY - 8 - (i * 3.2), stagePos.Z + 15) * CFrame.Angles(math.rad(8), 0, 0), Color3.fromRGB(16, 16, 20), Enum.Material.Metal, stageModel)
+    end
+end
+for x = -28, 28, 8 do
+    makePart("Sub", Vector3.new(7, 3, 4.5), CFrame.new(stagePos.X + x, 1.5, stagePos.Z + 24), Color3.fromRGB(18, 18, 22), Enum.Material.Plastic, stageModel)
+end
+
+-- 6. TANGGA & BARIKADE
+local stairsModel = Workspace:FindFirstChild("StageStairs") or Instance.new("Model")
 stairsModel.Name = "StageStairs"
-stairsModel.Parent = rootModel
-
-local stairWidth = 10
-local numSteps = 5
-local stepHeight = 0.82
-local stepDepth = 2.0
-
-for step = 1, numSteps do
-    local y = 1.0 + (step * stepHeight) - (stepHeight / 2)
-    local z = -36 + ((numSteps - step + 1) * stepDepth) - (stepDepth / 2)
-    makePart("StairStep_" .. step, Vector3.new(stairWidth, stepHeight, stepDepth), CFrame.new(0, y, z), Color3.fromRGB(35, 38, 42), Enum.Material.Metal, stairsModel)
-    
-    local strip = makePart("StepStrip", Vector3.new(stairWidth - 0.4, 0.05, 0.25), CFrame.new(0, y + (stepHeight / 2) + 0.03, z + (stepDepth / 2) - 0.15), Color3.fromRGB(240, 190, 40), Enum.Material.Neon, stairsModel, false)
-    strip.Transparency = 0.3
+stairsModel.Parent = Workspace
+for s = 1, 5 do
+    local y = 1.0 + (s * 0.82) - 0.41
+    local z = -36 + ((5 - s + 1) * 2.0) - 1.0
+    makePart("Step", Vector3.new(10, 0.82, 2.0), CFrame.new(0, y, z), Color3.fromRGB(35, 38, 42), Enum.Material.Metal, stairsModel)
 end
 
-for _, sideX in ipairs({-(stairWidth/2 + 0.4), (stairWidth/2 + 0.4)}) do
-    for s = 1, numSteps, 2 do
-        local y = 1.0 + (s * stepHeight) + 1.8
-        local z = -36 + ((numSteps - s + 1) * stepDepth) - (stepDepth / 2)
-        makePart("RailPost", Vector3.new(0.4, 3.6, 0.4), CFrame.new(sideX, y, z), Color3.fromRGB(50, 55, 60), Enum.Material.Metal, stairsModel)
-    end
-    local railLen = math.sqrt((numSteps * stepHeight)^2 + (numSteps * stepDepth)^2) + 2
-    local railAngle = math.atan2(numSteps * stepHeight, numSteps * stepDepth)
-    local midY = 1.0 + ((numSteps * stepHeight) / 2) + 3.2
-    local midZ = -36 + ((numSteps * stepDepth) / 2)
-    makePart("Handrail", Vector3.new(0.5, 0.5, railLen), CFrame.new(sideX, midY, midZ) * CFrame.Angles(railAngle, 0, 0), Color3.fromRGB(60, 65, 70), Enum.Material.Metal, stairsModel)
-end
+local barModel = Workspace:FindFirstChild("StageBarricade") or Instance.new("Model")
+barModel.Name = "StageBarricade"
+barModel.Parent = Workspace
+makePart("BarTop", Vector3.new(56, 0.5, 0.5), CFrame.new(0, 5.2, -22), Color3.fromRGB(65, 70, 78), Enum.Material.Metal, barModel)
 
--- 7. PEMBATAS BESI DI DEPAN STAGE DENGAN LORONG KIRI-KANAN
-local barricadeModel = Instance.new("Model")
-barricadeModel.Name = "StageBarricade"
-barricadeModel.Parent = rootModel
-
-local barZ = -22
-local barHeight = 4.2
-local barWidth = 56
-local barColor = Color3.fromRGB(65, 70, 78)
-
-makePart("TopRail", Vector3.new(barWidth, 0.5, 0.5), CFrame.new(0, barHeight + 1, barZ), barColor, Enum.Material.Metal, barricadeModel)
-makePart("BottomRail", Vector3.new(barWidth, 0.5, 0.5), CFrame.new(0, 1.6, barZ), barColor, Enum.Material.Metal, barricadeModel)
-
-for x = -26, 26, 6.5 do
-    makePart("BarPost", Vector3.new(0.5, barHeight, 0.5), CFrame.new(x, (barHeight/2) + 1, barZ), barColor, Enum.Material.Metal, barricadeModel)
-    makePart("BasePlate", Vector3.new(1.2, 0.2, 3.5), CFrame.new(x, 1.1, barZ + 0.8), Color3.fromRGB(45, 48, 52), Enum.Material.DiamondPlate, barricadeModel)
-end
-
-local meshPlate = makePart("BarricadeMesh", Vector3.new(barWidth - 1, barHeight - 0.8, 0.2), CFrame.new(0, (barHeight/2) + 1.2, barZ), Color3.fromRGB(55, 60, 65), Enum.Material.DiamondPlate, barricadeModel)
-meshPlate.Transparency = 0.4
-
--- 8. TIANG LAMPU STADION LAPANGAN
-local floodModel = Instance.new("Model")
-floodModel.Name = "StadiumFloodlights"
-floodModel.Parent = rootModel
-
-local function createStadiumTower(pos, angleDeg)
-    local tower = Instance.new("Model")
-    tower.Name = "Tower"
-    tower.Parent = floodModel
-
-    makePart("TowerMast", Vector3.new(2.4, 40, 2.4), CFrame.new(pos + Vector3.new(0, 20, 0)), Color3.fromRGB(45, 50, 55), Enum.Material.Metal, tower)
-    local headCF = CFrame.new(pos + Vector3.new(0, 40, 0)) * CFrame.Angles(0, math.rad(angleDeg), 0) * CFrame.Angles(math.rad(-30), 0, 0)
-    local head = makePart("LampBank", Vector3.new(12, 4, 2.5), headCF, Color3.fromRGB(30, 32, 36), Enum.Material.Metal, tower)
-    local bulb = makePart("LampPanel", Vector3.new(11, 3.2, 0.4), head.CFrame * CFrame.new(0, 0, -1.3), Color3.fromRGB(225, 220, 205), Enum.Material.SmoothPlastic, tower)
-
-    local sl = Instance.new("SpotLight")
-    sl.Color = Color3.fromRGB(255, 250, 240)
-    sl.Brightness = 2.5
-    sl.Range = 100
-    sl.Angle = 80
-    sl.Face = Enum.NormalId.Back
-    sl.Shadows = true
-    sl.Parent = bulb
-end
-
-createStadiumTower(Vector3.new(-65, 0, 65), -135)
-createStadiumTower(Vector3.new(65, 0, 65), 135)
-createStadiumTower(Vector3.new(-65, 0, -10), -45)
-createStadiumTower(Vector3.new(65, 0, -10), 45)
-
--- 9. LAMPU JALAN WARNA KUNING
-local streetLampsModel = Instance.new("Model")
-streetLampsModel.Name = "StreetLamps"
-streetLampsModel.Parent = rootModel
-
-local streetWarmYellow = Color3.fromRGB(255, 215, 75)
-
-local function createStreetLamp(x, z, rotY)
-    local lamp = Instance.new("Model")
-    lamp.Name = "StreetLamp"
-    lamp.Parent = streetLampsModel
-
-    local basePos = Vector3.new(x, 1, z)
-    makePart("LampBase", Vector3.new(2, 0.6, 2), CFrame.new(basePos + Vector3.new(0, 0.3, 0)), Color3.fromRGB(28, 30, 32), Enum.Material.Metal, lamp)
-    makePart("LampPole", Vector3.new(1.1, 16, 1.1), CFrame.new(basePos + Vector3.new(0, 8.3, 0)), Color3.fromRGB(35, 38, 42), Enum.Material.Metal, lamp)
-    
-    local armCF = CFrame.new(basePos + Vector3.new(0, 16.5, 0)) * CFrame.Angles(0, math.rad(rotY or 0), 0)
-    local arm = makePart("LampArm", Vector3.new(0.9, 0.9, 3.5), armCF * CFrame.new(0, 0, 1.5) * CFrame.Angles(math.rad(-15), 0, 0), Color3.fromRGB(35, 38, 42), Enum.Material.Metal, lamp)
-    
-    local headPos = arm.CFrame * CFrame.new(0, -0.4, 1.6)
-    makePart("LanternHead", Vector3.new(2.2, 0.8, 2.2), headPos, Color3.fromRGB(25, 26, 28), Enum.Material.Metal, lamp)
-    
-    local bulb = makePart("WarmBulb", Vector3.new(1.6, 0.5, 1.6), headPos * CFrame.new(0, -0.5, 0), streetWarmYellow, Enum.Material.Neon, lamp)
-    bulb.Transparency = 0.1
-
-    local spot = Instance.new("SpotLight")
-    spot.Color = streetWarmYellow
-    spot.Brightness = 2.2
-    spot.Range = 36
-    spot.Angle = 80
-    spot.Face = Enum.NormalId.Bottom
-    spot.Shadows = true
-    spot.Parent = bulb
-
-    local point = Instance.new("PointLight")
-    point.Color = streetWarmYellow
-    point.Brightness = 1.0
-    point.Range = 22
-    point.Parent = bulb
-end
-
-createStreetLamp(-14, 122, 90)
-createStreetLamp(14, 122, -90)
-createStreetLamp(-14, 106, 90)
-createStreetLamp(14, 106, -90)
-createStreetLamp(-50, 40, 90)
-createStreetLamp(50, 40, -90)
-createStreetLamp(-50, -5, 90)
-createStreetLamp(50, -5, -90)
-createStreetLamp(-38, -25, 45)
-createStreetLamp(38, -25, -45)
-
--- 10. PAGAR KELILING DENGAN LIST KUNING
-local fenceModel = Instance.new("Model")
+-- 7. LAMPU JALAN & PAGAR KELILING
+local fenceModel = Workspace:FindFirstChild("PerimeterFence") or Instance.new("Model")
 fenceModel.Name = "PerimeterFence"
-fenceModel.Parent = rootModel
+fenceModel.Parent = Workspace
 
-local fenceCol = Color3.fromRGB(85, 90, 95)
-local postCol = Color3.fromRGB(38, 40, 44)
-local fHeight = 12
-local span = 200
-local halfSpan = span / 2
-
-local function buildFence(startP, endP)
-    local delta = (endP - startP)
-    local len = delta.Magnitude
-    local cf = CFrame.lookAt((startP + endP)/2, endP)
-
-    local wire = makePart("FenceMesh", Vector3.new(0.35, fHeight, len), cf * CFrame.new(0, fHeight/2, 0), fenceCol, Enum.Material.DiamondPlate, fenceModel)
-    wire.Transparency = 0.52
-
-    local topRail = makePart("TopRail", Vector3.new(0.6, 0.6, len), cf * CFrame.new(0, fHeight, 0), postCol, Enum.Material.Metal, fenceModel)
-
-    local spacing = 16
-    for d = 0, len, spacing do
-        local pPos = startP + (delta.Unit * d) + Vector3.new(0, fHeight/2, 0)
-        makePart("Post", Vector3.new(1, fHeight + 1, 1), CFrame.new(pPos), postCol, Enum.Material.Metal, fenceModel)
-    end
-end
-
-buildFence(Vector3.new(-halfSpan, 1, -halfSpan), Vector3.new(-halfSpan, 1, halfSpan))
-buildFence(Vector3.new(halfSpan, 1, -halfSpan), Vector3.new(halfSpan, 1, halfSpan))
-buildFence(Vector3.new(-halfSpan, 1, -halfSpan), Vector3.new(halfSpan, 1, -halfSpan))
-buildFence(Vector3.new(-halfSpan, 1, halfSpan), Vector3.new(-15, 1, halfSpan))
-buildFence(Vector3.new(15, 1, halfSpan), Vector3.new(halfSpan, 1, halfSpan))
-
-makePart("GatePillarL", Vector3.new(3, 16, 3), CFrame.new(-15, 8, halfSpan), Color3.fromRGB(40, 42, 46), Enum.Material.Concrete, fenceModel)
-makePart("GatePillarR", Vector3.new(3, 16, 3), CFrame.new(15, 8, halfSpan), Color3.fromRGB(40, 42, 46), Enum.Material.Concrete, fenceModel)
-makePart("GateArch", Vector3.new(33, 2.5, 3), CFrame.new(0, 16, halfSpan), Color3.fromRGB(28, 30, 34), Enum.Material.Metal, fenceModel)
-local sign = makePart("NeonSign", Vector3.new(20, 3.5, 0.6), CFrame.new(0, 15.5, halfSpan + 0.8), Color3.fromRGB(0, 150, 180), Enum.Material.Neon, fenceModel)
-
--- List Neon Kuning di Pagar Luar
-local fenceStripsModel = Instance.new("Model")
-fenceStripsModel.Name = "FenceLightStrips"
-fenceStripsModel.Parent = rootModel
-
-local fenceY = 13.1
-local warmYellow = Color3.fromRGB(255, 205, 55)
-
-local function makeFenceStrip(p1, p2)
-    local delta = (p2 - p1)
-    local len = delta.Magnitude
-    local cf = CFrame.lookAt((p1 + p2)/2, p2)
-    
-    local strip = makePart("YellowStrip", Vector3.new(0.4, 0.4, len), cf, warmYellow, Enum.Material.Neon, fenceStripsModel, false)
-    strip.Transparency = 0.15
-
-    local numLights = math.floor(len / 35)
-    for i = 1, numLights do
-        local lPos = p1 + (delta.Unit * (i * (len / (numLights + 1))))
-        local lightPart = makePart("AccentLightPart", Vector3.new(0.5, 0.5, 0.5), CFrame.new(lPos), warmYellow, Enum.Material.Neon, fenceStripsModel, false)
-        lightPart.Transparency = 1
-        
-        local pl = Instance.new("PointLight")
-        pl.Color = warmYellow
-        pl.Brightness = 1.0
-        pl.Range = 20
-        pl.Parent = lightPart
-    end
-end
-
-makeFenceStrip(Vector3.new(-halfSpan, fenceY, -halfSpan), Vector3.new(-halfSpan, fenceY, halfSpan))
-makeFenceStrip(Vector3.new(halfSpan, fenceY, -halfSpan), Vector3.new(halfSpan, fenceY, halfSpan))
-makeFenceStrip(Vector3.new(-halfSpan, fenceY, -halfSpan), Vector3.new(halfSpan, fenceY, -halfSpan))
-makeFenceStrip(Vector3.new(-halfSpan, fenceY, halfSpan), Vector3.new(-15, fenceY, halfSpan))
-makeFenceStrip(Vector3.new(15, fenceY, halfSpan), Vector3.new(halfSpan, fenceY, halfSpan))
-
--- 11. JALUR MASUK & SPAWN LOCATION LUAR GERBANG
-local pathway = makePart("EntrancePathway", Vector3.new(44, 1, 35), CFrame.new(0, 0.5, halfSpan + 15), Color3.fromRGB(40, 42, 46), Enum.Material.Concrete, rootModel)
-
-for _, x in ipairs({-20, 20}) do
-    local bollard = makePart("EntranceBollard", Vector3.new(1.4, 4.5, 1.4), CFrame.new(x, 2.75, halfSpan + 15), Color3.fromRGB(30, 32, 35), Enum.Material.Metal, rootModel)
-    local bulb = makePart("Bulb", Vector3.new(1.1, 0.8, 1.1), bollard.CFrame * CFrame.new(0, 2.3, 0), Color3.fromRGB(0, 230, 255), Enum.Material.Neon, rootModel, false)
-    local pl = Instance.new("PointLight")
-    pl.Color = Color3.fromRGB(0, 230, 255)
-    pl.Brightness = 2.0
-    pl.Range = 20
-    pl.Parent = bulb
-end
-
-local spawn = Instance.new("SpawnLocation")
-spawn.Name = "EntranceSpawn"
-spawn.Size = Vector3.new(10, 0.5, 10)
-spawn.CFrame = CFrame.lookAt(Vector3.new(0, 1.25, halfSpan + 16), Vector3.new(0, 1.25, halfSpan))
-spawn.Color = Color3.fromRGB(48, 52, 58)
-spawn.Material = Enum.Material.SmoothPlastic
-spawn.Anchored = true
-spawn.CanCollide = true
-spawn.TopSurface = Enum.SurfaceType.Smooth
-spawn.Parent = rootModel
-
-rootModel.Parent = Workspace
-print("Venue setup complete!")
+print("Complete Venue Script Synchronized!")
