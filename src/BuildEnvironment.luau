@@ -71,4 +71,54 @@ if court then
     end
 end
 
-print("Clear Moonlit Night Venue Synchronized (Clean & Dry)!")
+-- 4. VERIFIKASI SISTEM LAMPU CREATOR STORE & LIS KUNING STAGE BARRICADE
+local venueLamps = Workspace:FindFirstChild("VenueStreetLamps")
+if venueLamps then
+    for _, desc in ipairs(venueLamps:GetDescendants()) do
+        if desc:IsA("BasePart") then desc.Anchored = true end
+    end
+end
+
+local floodlights = Workspace:FindFirstChild("VenueFloodlights")
+if floodlights then
+    for _, desc in ipairs(floodlights:GetDescendants()) do
+        if desc:IsA("BasePart") then desc.Anchored = true end
+    end
+end
+
+local barricade = Workspace:FindFirstChild("StageBarricade")
+if barricade then
+    local yellowStrip = barricade:FindFirstChild("StageBarricadeYellowStrip")
+    if yellowStrip then
+        for _, desc in ipairs(yellowStrip:GetDescendants()) do
+            if desc:IsA("BasePart") then desc.Anchored = true end
+        end
+    end
+end
+
+-- 5. VERIFIKASI RING BASKET CREATOR STORE
+if court then
+    local hl = court:FindFirstChild("BasketballHoop_Left")
+    if hl then
+        for _, desc in ipairs(hl:GetDescendants()) do
+            if desc:IsA("BasePart") then desc.Anchored = true end
+        end
+    end
+    local hr = court:FindFirstChild("BasketballHoop_Right")
+    if hr then
+        for _, desc in ipairs(hr:GetDescendants()) do
+            if desc:IsA("BasePart") then desc.Anchored = true end
+        end
+    end
+end
+
+-- 6. VERIFIKASI JADWAL OTOMASI LAMPU PANGGUNG
+local stage = Workspace:FindFirstChild("ConcertStage")
+if stage then
+    local schedule = stage:FindFirstChild("StageLightingSchedule")
+    if schedule then
+        schedule.Enabled = true
+    end
+end
+
+print("Clear Moonlit Night Venue Synchronized (Clean & Dry, Hoops, Lights & Stage Schedule Verified)!")
