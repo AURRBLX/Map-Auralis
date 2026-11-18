@@ -1,5 +1,5 @@
 local DEFAULT_SPEED = 1.5
-local START_TIME = 8
+local START_TIME = 20
 local WEATHER_CHANGE_HOURS = 3
 local ALLOW_EVERYONE = true
 local COOLDOWN = 2

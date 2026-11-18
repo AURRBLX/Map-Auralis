@@ -1,113 +1,151 @@
-# Roblox Outdoor Basketball Court & Festival Night Concert Venue
+# Auralis: Outdoor Basketball Court & Festival Night Concert Venue
 
-Proyek map Roblox Studio terpadu yang menggabungkan **Lapangan Basket Outdoor (Streetball / Silicon PU Court)** dengan **Panggung Festival Konser Megah (ClearlyDev Festival Style)** di bawah suasana malam bulan purnama alami (*Clear Moonlit Night*).
+Proyek map Roblox Studio terpadu yang menggabungkan **Lapangan Basket Outdoor (Streetball / Silicon PU Court)** dengan **Panggung Festival Konser Megah (ClearlyDev Festival Style)** di bawah suasana malam konser festival yang memukau.
 
-Semua aset, pencahayaan, dan tata letak telah dioptimasi agar rapi, aman dari script berbahaya, dan nyaman dimainkan di berbagai perangkat (termasuk *low-end devices*).
+Semua aset, pencahayaan, UI inventori, sistem level, dan performa panggung telah dikalibrasi agar rapi, aman, realistis, dan optimal di berbagai perangkat (termasuk *mobile* dan *low-end devices*).
 
 ---
 
 ## 🌟 Fitur Utama Proyek
 
-### 1. Panggung Festival Megah (*Festival Stage Rig*)
-- **Rangka Truss Perak/Putih Kokoh**: 4 menara box truss tinggi dengan struktur balok atap X-cross ganda.
-- **Bola Disko Gantung Raksasa (*Suspended Mirror Disco Ball*)**: Tergantung presisi di tengah panggung dengan pantulan cahaya berkilau.
-- **Portal Lengkung Retro Rainbow**: Backdrop lengkung dengan garis spektrum warna retro TV pattern (Merah, Oranye, Kuning, Hijau, Cyan, Biru, Magenta).
-- **Dual Screen Matrix LED Digital**: Panel matriks visualizer LED kotak-kotak biru/cyan di sisi kiri dan kanan panggung.
-- **Meja Konsol DJ Putih Melengkung Modern**: Konsol DJ putih futuristik minimalis lengkap dengan CDJ, mixer, dan laptop performa.
-- **Tenda Festival Kru / VIP (*Canopy Tent*)**: Tenda kanopi acara putih di sisi samping panggung.
-- **Sistem Tata Suara & Lighting**: Menara speaker gantung ganda (*Line Array*), barisan *subwoofer* depan, monitor panggung, serta jajaran lampu panggung *moving heads*.
-- **Efek Asap Panggung Ringan (*Optimized Low-Density Smoke/Haze*)**: Asap panggung telah dikalibrasi agar tetap memberikan atmosfer konser tanpa membebani performa perangkat (*potato/low-end friendly*).
+### 1. Layar LED Ticker Berjalan (*Scrolling Marquee Display*)
+- **Teks Berjalan Seamless**: Menampilkan tulisan berjalan **`• Selamat datang AURALISM • Selamat datang AURALISM •`** yang bergeser ke kiri secara halus dan mulus (*infinite loop 60 FPS*) tanpa jeda atau patahan.
+- **3 Titik Layar Sinkron**:
+  1. **Header Atap Panggung Depan (*Stage Front Roof Header*)**: Membentang 100 stud di fascia atas panggung, terlihat jelas dan megah dari seluruh area lapangan basket maupun titik spawn.
+  2. **Meja Depan DJ (*DJ Booth Front Desk Panel*)**: Panel display futuristik di bagian depan meja DJ, berada tepat di bawah lengkungan arch portal dan bar visualizer warna-warni.
+  3. **Bibir Depan Panggung (*Stage Front Apron Ribbon*)**: Layar ribbon horizontal sepanjang 68 stud di bibir depan dek panggung menghadap penonton.
+- **Visual LED Emissif**: Menggunakan `SurfaceGui` berteknologi emissif (`LightInfluence = 0` dan `Brightness = 3.0`) dengan frame hitam metalik dan lis neon pendar yang berubah dinamis mengikuti ritme palet warna konser.
 
-### 2. Otomasi Jadwal Lampu Panggung (*Dual Server & Client Architecture*)
-- **Script Controller**:
-  - **Server-side**: `Workspace.ConcertStage.StageLightingSchedule` (mengatur atribut global `StageLightsOn` dan status dasar stage part).
-  - **Client-side Animation**: `StarterPlayer.StarterPlayerScripts.StageLightShow` (mengontrol seluruh pergerakan dinamis beam moving heads, spotlight lenses, disco ball rays, visualizer LED panels, dan fog emitters di setiap frame render).
-- **Mati Pagi Hari (Pukul 06:00)**:
-  - Tepat pada pukul **06:00** waktu game (`ClockTime = 6.00`), sistem pencahayaan panggung dan venue otomatis **MATI**.
-  - `StageLightShow` otomatis mematikan semua *SpotLight*, menyembunyikan sinar volumetrik (*BeamCore* & *BeamHalo* transparansi 1.0), mengubah material lensa menjadi plastik gelap redup, mematikan bola disko dan pantulan sinarnya, meredupkan panel LED panggung, serta mematikan pendaran lis barikade kuning. Server controller juga mematikan lampu jalan dan floodlight venue.
-- **Menyala Sore/Malam Hari (Pukul 17:42)**:
-  - Tepat pada pukul **17:42** waktu game (`ClockTime = 17.70`), seluruh tata lampu panggung otomatis **MENYALA** dan beranimasi penuh dengan warna berputar menyambut malam festival konser.
-- **Cara Uji Coba di Roblox Studio**:
-  - Script Roblox berjalan saat mode **Play (F5)** atau **Run (F8)**.
-  - Saat bermain (*Play mode*), sebelum pukul 06:00 (malam/dini hari) lampu menyala. Begitu memasuki pukul 06:00 s/d 17:42 lampu otomatis mati padam.
-  - Ubah waktu ke pukul 17:42 atau malam hari melalui UI jam di atas layar (atau tekan tombol `1` / gunakan remote `DNC_SetTime`) untuk melihat lampu dan sinar panggung langsung menyala dan beranimasi seketika.
+### 2. Tata Cahaya Halus & Efek Sentrong Volumetrik Realistis
+- **Sentrong Alami (*Volumetric Light Beams*)**:
+  - Garis-garis balok silinder neon padat yang kaku telah digantikan dengan 32 unit objek `Beam` panggung volumetrik berteknologi **Additive Blending (`LightEmission = 1`)** dan tekstur gradasi ber-alpha halus (`rbxassetid://2382169264`).
+  - Efek sinar kerucut memudar secara bertahap ke udara malam (*Transparency: 0.40 di pangkal lensa $\rightarrow$ 0.78 di tengah $\rightarrow$ 1.0 di ujung kerucut*), menghasilkan efek *haze/god rays* konser nyata tanpa memotong pandangan pemain.
+- **Pencahayaan Moving Heads & SpotLight**:
+  - Menggunakan `SpotLight` berdispersi alami (Angle 46°, Brightness 2.2, Range 65 studs) yang menyinari lantai dan area panggung secara proporsional.
+  - Lensa lampu berpendar lembut (`Neon` dengan transparansi optik) tanpa silau berlebih.
+- **Bola Disko Gantung (*Suspended Mirror Disco Ball*)**: Tergantung presisi di tengah panggung dengan rotasi halus dan pendaran `PointLight` ambient yang berkilau di udara malam.
+- **Jadwal Otomatis Pagi / Malam**:
+  - **Mati Pagi Hari (Pukul 06:00)**: Seluruh lampu sorot, sentrong, moving heads, dan layar marquee otomatis padam saat matahari terbit.
+  - **Menyala Sore/Malam (Pukul 17:42)**: Seluruh tata lampu dan layar panggung otomatis menyala dan menari dinamis menyambut malam festival.
+  - **Waktu Awal Game**: Disetel ke pukul **20:00 (malam festival)** agar atmosfer konser langsung aktif saat pemain bergabung.
+- **Penghapusan Efek Lingkaran Spawn**: Efek ForceField lingkaran cahaya putih saat pemain spawn telah dihilangkan bersih (`Duration = 0` + auto-destroy).
 
-### 3. Tangga Akses & Barikade Keamanan (*Access & Crowd Control*)
-- **Tangga Depan Panggung**: 5 anak tangga tengah dengan pegangan tangan besi (*handrail*) dan strip keselamatan anti-slip kuning neon.
-- **Tangga Samping Sayap (*Sideways Wing Stairs*)**: 2 unit tangga di sayap kiri dan kanan panggung yang menghadap dan turun menyamping (*sideways* sepanjang sumbu X) lengkap dengan *handrail* ganda dan lis kuning.
-- **Barikade Konser Depan (*Stage Crowd Barricade*)**: Barikade pembatas panggung sepanjang 180 stud dengan akses jalan terbuka selebar 10 stud di ujung paling kiri dan kanan dekat pagar perimeter.
-- **Lis Lampu Kuning Pagar Stage (*Stage Barricade Yellow LED Strip*)**:
-  - Diambil dari **Creator Store** (*LED line*, Asset ID: `11173792680`).
-  - Terbentang rapi sepanjang 180 stud di bagian depan pagar/barikade panggung menghadap area lapangan.
-  - Modul lampu neon kuning hangat (*warm golden yellow*) dengan lis rim emas continuous dan pendaran cahaya lembut ke arah lantai.
+### 3. UI Inventori Dock Minimalis & Animasi Tas
+- **Desain Modern Minimalis**: Terletak di tengah bawah layar dengan gaya charcoal transparan berestetika tinggi (ikon popcorn telah dihilangkan).
+- **Default Ter-Hide**: Inventori otomatis dalam kondisi ter-hide saat pemain pertama kali masuk game.
+- **Animasi Buka/Tutup (*Collapse & Expand*)**:
+  - Saat ditutup (klik tombol mata 👁), slot inventori berkumpul secara dinamis ke tengah dan diringkas menjadi satu icon tas minimalis di tengah bawah layar.
+  - Saat dibuka (klik tombol tas 🎒), slot kembali memekar mulus ke posisi horizontal aslinya.
+- **Interaksi Hover & Mobile Touch**:
+  - Tombol tas ter-hide berwarna normal transparan saat *idle*.
+  - Ketika kursor mouse diarahkan (*hover*) atau tombol disentuh (*mobile touch/tap*), tombol tas seketika berubah warna menjadi **MERAH**.
+  - Warna kembali ke tema normal saat kursor bergeser menjauh.
+- **Proteksi Hotkey 1, 2, 3**: Hotkey pemanggil item otomatis diblokir saat inventori dalam kondisi ter-hide, sehingga pemain harus membuka inventori terlebih dahulu sebelum dapat mengeluarkan item.
 
-### 4. Lapangan Basket Outdoor (*Creator Store Regulation Hoops*)
-- **Lantai Silicon PU Dua Warna**: Permukaan lapangan outdoor dengan kombinasi hijau (*vivid green*) dan merah terakota (*terracotta key lane & border*) serta garis marka putih presisi.
-- **Ring Basket Resmi Creator Store (*Outdoor Standing Basketball Hoops*)**:
-  - Model: `Basketball Hoop (Standing)` karya **Pulsarnova** (Asset ID: `829830744`).
-  - **Tinggi Regulasi 10 Kaki**: Tinggi rim 10 kaki sesungguhnya (*life-sized 10 ft rim height* / ~11.15 stud dari lantai), proporsional sempurna dengan avatar karakter Roblox.
-  - **Papan Pantul Kaca Transparan (*Tempered Glass Backboard*)**: Dilengkapi garis tepi putih (*white border outline*) dan kotak target bidik (*inner target square*) presisi.
-  - **Ring Breakaway Oranye & Jaring Bersih**: Ring baja oranye dengan pegas redam kejut (*springbox*) dan jaring rajut putih rapi (*braided net*) tanpa bola yang tersangkut.
-  - **Tiang Cantilever Baja & Bantalan Pelindung**: Rangka baja hitam kokoh dengan bantalan pengaman tiang (*protective pole padding*) hitam beraksen lis kuning neon venue.
-  - **Presisi Sumbu Lapangan**: Kedua ring diposisikan simetris tepat pada sumbu tengah area tembakan bebas (*key lane* di `Z = 30.0`), tiang berada di luar garis *baseline* sehingga pemain leluasa berlari dan melakukan *layup/dunk*.
+### 4. Sistem Level Durasi Bermain & Nametag Kepala
+- **Progresi Waktu Bermain**: Level bertambah **1 level setiap 10 menit (600 detik)** bermain di dalam map tanpa ada batas level (*infinite level progression*).
+- **Penyimpanan Permanen (Roblox DataStore)**:
+  - Waktu bermain dan level pemain tersimpan otomatis secara permanen ke `DataStoreService` (`PlayerLevelPlaytime_v2`).
+  - Tidak reset ketika pemain keluar atau server berganti.
+  - Menggunakan `UpdateAsync` dengan retry loop 3x, auto-save periodik setiap 30 detik, dan handler `BindToClose` untuk pencegahan kehilangan data saat server shutdown.
+- **Nametag Billboard Di Atas Kepala**:
+  - Menampilkan nama akun pemain secara jelas di atas kepala karakter.
+  - Dilengkapi label status VIP dan Level saat ini: `[NamaPlayer]` baris pertama, dan `VIP | LVL [X]` baris kedua.
 
-### 5. Sistem Pencahayaan (Roblox Creator Store)
-- **Lampu Jalan / Taman Klasik (*Venue Street Lamps*)**:
-  - Diambil dari Creator Store (*FREE Park Lamp Post - Low Poly*, Asset ID: `80571451992936`).
-  - Tiang lampu bergaya lentera klasik hitam elegan dengan bohlam neon berpijar kuning hangat (*warm PointLight*).
-  - Sebanyak 8 unit diposisikan secara presisi di sepanjang jalur pejalan kaki (*walkway*) dan area santai (*lounge*) di luar garis lapangan basket sehingga **tidak menghalangi permainan**.
-- **Lampu Sorot Stadion (*Stadium Floodlight Towers*)**:
-  - Diambil dari Creator Store (*Stadium Light Floodlight Pole*, Asset ID: `114148587965801`), dibersihkan sepenuhnya dari script berbahaya.
-  - 4 Menara tiang lampu sorot tinggi di 4 sudut luar arena dengan 4 panel *SpotLight* kuat menerangi seluruh venue secara merata.
-- **Lampu Area Spawn & Gerbang Masuk**:
-  - Tetap dipertahankan orisinal di luar gerbang utama (`StreeetLamp` & `EntranceBollard`) untuk menyambut pemain saat pertama kali masuk.
-
-### 6. Suasana Malam Alami (*Clear Moonlit Night Atmosphere*)
-- **Bulan Purnama Besar**: Diameter sudut bulan diperbesar (`MoonAngularSize = 22`) menerangi arena secara alami tepat di atas area ring basket.
-- **Pencahayaan Natural Bersih & Kering**:
-  - Warna ambient malam keperakan lembut (`OutdoorAmbient = 65, 75, 100`, `Brightness = 1.3`).
-  - Permukaan lantai dan lapangan bersih dan kering (`Reflectance = 0`), bebas cuaca hujan maupun genangan air.
-  - Kabut malam lembut di kejauhan (`Atmosphere Haze = 2.0`, `Density = 0.28`).
-- **Pagar Keliling Berlis Lampu**: Pagar keliling 200x200 stud dengan strip LED neon kuning hangat di sepanjang rel atas pagar.
+### 5. Karakter & Kalibrasi Pergerakan
+- **Kecepatan Berjalan Proporsional**: Kecepatan default berjalan diatur ke **0.8x** (12.8 studs/detik) untuk pergerakan realistis dan santai di venue konser.
+- **Stabilisasi Aksesoris Dual Glowstick**: Skrip pengubah kecepatan bawaan glowstick telah dinonaktifkan sehingga kecepatan jalan tetap konstan di 12.8 studs/detik saat memegang glowstick neon.
+- **Kamera Third-Person Terkunci**: Jarak zoom kamera dibatasi proporsional (`MinZoomDistance = 8`, `MaxZoomDistance = 35 studs`).
 
 ---
 
-## 📁 Struktur Direktori Repository
+## 📁 Struktur Berkas Proyek
 
 ```text
 roblox-night-concert-basketball/
 ├── place/
-│   └── Auralis_FestivalVenue.rbxl   # File binary project Roblox Studio (.rbxl)
+│   └── Auralis_FestivalVenue.rbxl          # File map tempat Roblox Studio
 ├── src/
 │   ├── client/
-│   │   ├── StageLightShow.client.luau        # Animasi lampu panggung, moving heads, beams, LED, disco ball
-│   │   └── ClockClient.client.luau           # Client UI jam, cuaca, & sync waktu
+│   │   ├── StageLightShow.client.luau      # Tata lampu panggung, sentrong volumetrik & marquee ticker
+│   │   ├── InventoryUI.client.luau         # UI inventori dock, animasi tas & proteksi hotkey
+│   │   ├── ClockClient.client.luau         # Sinkronisasi jam & UI waktu client
+│   │   └── MaterialFootsteps.client.luau   # Efek suara langkah kaki sesuai material tanah
 │   ├── server/
-│   │   ├── StageLightingSchedule.server.luau # Otomasi jadwal lampu (06:00 OFF, 17:42 ON)
-│   │   └── DayNightServer.server.luau         # Siklus waktu 24 jam & remote controller
-│   └── BuildEnvironment.luau                 # Script Luau konfigurasi lingkungan & sinkronisasi venue
-├── .gitignore                                 # Filter file sementara Roblox/OS
-└── README.md                                  # Dokumentasi lengkap proyek
+│   │   ├── LevelAndNametagSystem.server.luau # Sistem level waktu (10 mnt), DataStore & nametag
+│   │   ├── DayNightServer.server.luau      # Siklus server siang & malam
+│   │   └── StageLightingSchedule.server.luau # Controller jadwal global lampu panggung
+│   └── BuildEnvironment.luau               # Skrip pembangun geometri arena & panggung
+├── InventoryUI.lua                         # Standalone script UI inventori (mudah di-copy)
+├── LevelAndNametagSystem.lua               # Standalone script level & nametag (mudah di-copy)
+├── MaterialFootsteps.lua                   # Standalone script suara langkah
+├── push_to_github.bat                      # Script otomatis 1-klik upload ke GitHub (CMD)
+├── upload_to_github.ps1                    # Script otomatis upload ke GitHub (PowerShell)
+├── .gitignore                              # Konfigurasi pengabaian file sampah & cache
+└── README.md                               # Dokumentasi lengkap proyek
 ```
 
 ---
 
-## 🚀 Cara Menggunakan & Menjalankan
+## 🚀 Panduan Mengunggah ke GitHub
 
-### Opsi A: Membuka File Place Langsung di Roblox Studio
-1. Buka aplikasi **Roblox Studio**.
-2. Klik **File** > **Open from Disk...**
-3. Pilih file `place/Auralis_FestivalVenue.rbxl`.
-4. Seluruh venue festival konser, jadwal otomasi lampu panggung, lapangan basket, tata cahaya, dan panggung sudah langsung siap dimainkan atau diedit.
-
-### Opsi B: Sinkronisasi Tata Cahaya & Lingkungan via Command Bar
-Jika Anda ingin menerapkan ulang konfigurasi tata cahaya malam cerah dan pembersihan cuaca ke place lain:
-1. Buka place target di **Roblox Studio**.
-2. Buka tab **View** > aktifkan **Command Bar**.
-3. Buka file `src/BuildEnvironment.luau`, salin seluruh kodenya, tempel (*paste*) ke Command Bar, lalu tekan **Enter**.
+### Cara 1: Menggunakan Script Otomatis (Paling Mudah)
+1. Buka folder proyek di Windows Explorer:
+   `C:\Users\Haidar\.gemini\antigravity\scratch\roblox-night-concert-basketball`
+2. Klik ganda berkas **`push_to_github.bat`**.
+3. Jika Git belum terpasang, script akan otomatis menawarkan instalasi via `winget` (cukup tekan `Y`).
+4. Masukkan pesan commit dan URL repository GitHub Anda saat diminta.
+5. Selesai! Seluruh proyek akan langsung ter-upload ke branch `main`.
 
 ---
 
-## 📌 Catatan Versi & Status
-- **Roblox Cloud Place ID**: `127890182229967` (Place: *Auralis*, Universe: `10776916530`)
-- **Cloud Version**: Version 65 (Tersimpan aman di Roblox Cloud)
+### Cara 2: Menggunakan PowerShell
+Buka PowerShell di dalam folder proyek, lalu jalankan:
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\upload_to_github.ps1
+```
+
+---
+
+### Cara 3: Menggunakan Command Line Manual Git
+Jika Anda lebih suka menjalankan perintah git satu per satu di terminal:
+
+```bash
+# 1. Inisialisasi git repository
+git init
+git branch -M main
+
+# 2. Tambahkan semua berkas ke git staging
+git add .
+
+# 3. Buat commit pertama
+git commit -m "Initial commit: Auralis Concert Venue with Marquee LED, Volumetric Lights, Inventory Dock and Level System"
+
+# 4. Hubungkan ke repository GitHub Anda (ganti URL di bawah dengan repository Anda)
+git remote add origin https://github.com/username/nama-repository-anda.git
+
+# 5. Unggah ke GitHub
+git push -u origin main
+```
+
+---
+
+### Cara 4: Menggunakan GitHub Desktop (Tanpa Terminal)
+1. Unduh dan buka **[GitHub Desktop](https://desktop.github.com/)**.
+2. Pilih menu **File** > **Add Local Repository...** (atau tekan `Ctrl + O`).
+3. Pilih folder:
+   `C:\Users\Haidar\.gemini\antigravity\scratch\roblox-night-concert-basketball`
+4. Jika muncul peringatan *"This directory does not appear to be a Git repository"*, klik **create a repository**.
+5. Klik **Publish repository** di bagian atas untuk mengunggahnya langsung ke akun GitHub Anda.
+
+---
+
+## ⚙️ Persyaratan Sistem & Catatan Developer
+
+1. **Enable Studio Access to API Services (DataStore)**:
+   - Agar sistem level dapat menyimpan data saat sesi uji coba di Studio, aktifkan opsi API di:
+     `Home` > `Game Settings` > `Security` > centang **Enable Studio Access to API Services** > klik `Save`.
+2. **Roblox Studio Version Persistence**:
+   - Seluruh perubahan panggung, sentrong volumetrik, dan layar teks berjalan telah tersimpan di **Roblox Cloud (Team Create Version 96)**.
+   - Anda juga dapat memperbarui file lokal `.rbxl` kapan saja melalui `File` > `Save to File As...`.

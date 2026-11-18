@@ -121,4 +121,12 @@ if stage then
     end
 end
 
-print("Clear Moonlit Night Venue Synchronized (Clean & Dry, Hoops, Lights & Stage Schedule Verified)!")
+-- 7. VERIFIKASI PAPAN NAMA AURALIS
+local sign = Workspace:FindFirstChild("AuralisSign")
+if sign then
+    for _, desc in ipairs(sign:GetDescendants()) do
+        if desc:IsA("BasePart") then desc.Anchored = true end
+    end
+end
+
+print("Clear Moonlit Night Venue Synchronized (Clean & Dry, Hoops, Lights, Stage Schedule & Signature Auralis Sign Verified)!")
