@@ -6,7 +6,7 @@
 -- 3. Ketika kursor diarahkan (hover) atau ditekan/disentuh (mobile touch), tombol tas berubah warna menjadi MERAH.
 --    Ketika kursor keluar, warna kembali normal seperti tema dock.
 -- 4. Klik/tap tombol tas untuk membuka inventori (expand animation).
--- 5. Hotkey 1, 2, 3 HANYA BISA digunakan ketika inventori dalam kondisi DIBUKA (tidak ter-hide).
+-- 5. Hotkey 1, 2, 3, 4 TERKUNCI saat inventori tertutup, HANYA BISA ditekan ketika inventori DIBUKA.
 -- 6. Klik icon mata (👁) untuk menutup/meringkas kembali ke tombol tas (collapse animation).
 
 local Players = game:GetService("Players")
@@ -36,7 +36,7 @@ screenGui.IgnoreGuiInset = false
 screenGui.Parent = playerGui
 
 -- Dimensi Dock Normal & Collapsed
-local EXPANDED_WIDTH = 328
+local EXPANDED_WIDTH = 380
 local DOCK_HEIGHT = 56
 local COLLAPSED_SIZE = 52
 
@@ -280,11 +280,12 @@ sep.BorderSizePixel = 0
 sep.Parent = buttonsContainer
 table.insert(allDockButtons, sep)
 
--- Tool Slots (Balon, Dual Glowstick, Papan Kayu)
+-- Tool Slots (Bola Basket, Balon, Dual Glowstick, Papan Kayu)
 local TOOL_CONFIGS = {
-    { toolName = "Balon", key = "1", icon = "🎈", order = 5, hotkeyCode = Enum.KeyCode.One },
-    { toolName = "Dual Glowstick", key = "2", icon = "✨", order = 6, hotkeyCode = Enum.KeyCode.Two },
-    { toolName = "Papan Kayu Custom", key = "3", icon = "📋", order = 7, hotkeyCode = Enum.KeyCode.Three },
+    { toolName = "Bola Basket", key = "1", icon = "🏀", order = 5, hotkeyCode = Enum.KeyCode.One, keypadCode = Enum.KeyCode.KeypadOne },
+    { toolName = "Balon", key = "2", icon = "🎈", order = 6, hotkeyCode = Enum.KeyCode.Two, keypadCode = Enum.KeyCode.KeypadTwo },
+    { toolName = "Dual Glowstick", key = "3", icon = "✨", order = 7, hotkeyCode = Enum.KeyCode.Three, keypadCode = Enum.KeyCode.KeypadThree },
+    { toolName = "Papan Kayu Custom", key = "4", icon = "📋", order = 8, hotkeyCode = Enum.KeyCode.Four, keypadCode = Enum.KeyCode.KeypadFour },
 }
 
 local toolButtons = {}
@@ -430,7 +431,9 @@ redBagBtn.MouseButton1Click:Connect(function()
 end)
 
 -- ================= LOGIKA TOOL EQUIP & BACKPACK =================
-local function toggleEquipTool(toolName)
+local lastGlowstickClickTime = 0
+
+local function toggleEquipTool(toolName, forceUnequip)
     if isCollapsed then return end
 
     local char = player.Character
@@ -440,6 +443,21 @@ local function toggleEquipTool(toolName)
 
     local equippedTool = char:FindFirstChild(toolName)
     if equippedTool then
+        if toolName == "Dual Glowstick" and not forceUnequip then
+            local now = tick()
+            -- Double tap cepat (<0.3s) unequip, tap biasa / tekan berkala berganti warna
+            if now - lastGlowstickClickTime < 0.3 then
+                lastGlowstickClickTime = 0
+                equippedTool.Parent = player:WaitForChild("Backpack")
+                return
+            end
+            lastGlowstickClickTime = now
+            local remote = equippedTool:FindFirstChild("ChangeColor")
+            if remote then
+                remote:FireServer()
+                return
+            end
+        end
         equippedTool.Parent = player:WaitForChild("Backpack")
     else
         local bp = player:WaitForChild("Backpack")
@@ -606,19 +624,29 @@ backpackBtn.MouseButton1Click:Connect(function()
     end
 end)
 
--- Hubungkan Hotkey Keyboard (1, 2, 3)
+-- Hubungkan Hotkey Keyboard (1, 2, 3, 4 & Numpad 1, 2, 3, 4)
+-- Hotkey TERKUNCI saat inventori tertutup (isCollapsed == true).
+-- Hotkey HANYA BISA ditekan ketika inventori sudah DIBUKA (isCollapsed == false).
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
     if UserInputService:GetFocusedTextBox() then return end
 
     if isCollapsed then return end
 
-    if input.KeyCode == Enum.KeyCode.One then
-        toggleEquipTool("Balon")
-    elseif input.KeyCode == Enum.KeyCode.Two then
-        toggleEquipTool("Dual Glowstick")
-    elseif input.KeyCode == Enum.KeyCode.Three then
-        toggleEquipTool("Papan Kayu Custom")
+    if input.KeyCode == Enum.KeyCode.Zero or input.KeyCode == Enum.KeyCode.KeypadZero or input.KeyCode == Enum.KeyCode.Backspace then
+        local char = player.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum:UnequipTools()
+        end
+        return
+    end
+
+    for _, cfg in ipairs(TOOL_CONFIGS) do
+        if input.KeyCode == cfg.hotkeyCode or (cfg.keypadCode and input.KeyCode == cfg.keypadCode) then
+            toggleEquipTool(cfg.toolName)
+            break
+        end
     end
 end)
 

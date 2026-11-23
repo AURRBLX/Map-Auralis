@@ -7,7 +7,8 @@
 -- 4. Kaca lensa lampu berpendar lembut (Neon dengan transparansi halus).
 -- 5. Disco ball berputar alami dengan PointLight ambient lembut.
 -- 6. Layar Ticker Berjalan LED ("Selamat datang AURALISM") bergeser mulus tanpa jeda (seamless infinite loop).
--- 7. Jadwal Otomatis: MATI pukul 06:00, NYALA pukul 17:42.
+-- 7. Backdrop Centerpiece: Cincin neon melengkung ultra-halus (anti-patah/tanpa garis kasar) + Dynamic Equalizer Bar Visualizer.
+-- 8. Jadwal Otomatis: MATI pukul 06:00, NYALA pukul 17:42.
 
 if not game:IsLoaded() then game.Loaded:Wait() end
 task.wait(0.5)
@@ -25,14 +26,115 @@ local backdrop = root:WaitForChild("Backdrop")
 
 local clamp = math.clamp
 local sin = math.sin
+local abs = math.abs
+local max = math.max
 
 -- JADWAL WAKTU
 local MORNING_OFF_TIME = 6.00   -- 06:00 Pagi (Mati)
 local EVENING_ON_TIME  = 17.70  -- 17:42 Sore/Malam (Nyala: 17 + 42/60 = 17.70)
 
 local function isStageActive()
+	local isRain = (workspace:GetAttribute("RainActive") == true)
+	if isRain then return true end
 	local ct = Lighting.ClockTime
 	return (ct < MORNING_OFF_TIME or ct >= EVENING_ON_TIME)
+end
+
+-- ===== INISIALISASI VENUE & STREET LIGHTING (TAMAN, JALAN, LAPANGAN BASKET, JEMBATAN) =====
+local venueContainers = {
+	workspace:WaitForChild("VenueStreetLamps", 5),
+	workspace:WaitForChild("StreeetLamp", 5),
+	workspace:WaitForChild("VenueFloodlights", 5),
+	workspace:WaitForChild("StageBarricade", 5),
+	workspace:WaitForChild("FenceLightStrips", 5),
+	workspace:WaitForChild("WorldNature", 5),
+	workspace:WaitForChild("Bulb", 5),
+}
+
+local venueLightsList = {}
+local venueNeonParts = {}
+local venueBeamParts = {}
+local venueFixtureParts = {}
+
+local function scanVenueContainer(container)
+	if not container then return end
+	for _, desc in ipairs(container:GetDescendants()) do
+		if desc:IsA("Light") then
+			table.insert(venueLightsList, {
+				instance = desc,
+				origEnabled = desc.Enabled,
+			})
+		elseif desc:IsA("Beam") then
+			table.insert(venueBeamParts, {
+				instance = desc,
+				origTrans = desc.Transparency,
+			})
+		elseif desc:IsA("BasePart") then
+			if desc.Name == "BeamCore" or desc.Name == "BeamHalo" then
+				table.insert(venueBeamParts, {
+					instance = desc,
+					origTrans = desc.Transparency,
+				})
+			elseif desc.Name == "Lens" or desc.Name == "MidTrussPar" or desc.Name == "TowerUplight" then
+				table.insert(venueFixtureParts, {
+					instance = desc,
+					origMat = desc.Material,
+					origCol = desc.Color,
+				})
+			elseif desc.Material == Enum.Material.Neon then
+				table.insert(venueNeonParts, {
+					instance = desc,
+					origMat = desc.Material,
+					origCol = desc.Color,
+				})
+			end
+		end
+	end
+end
+
+for _, c in ipairs(venueContainers) do
+	scanVenueContainer(c)
+end
+
+local function setVenueLighting(shouldBeOn)
+	-- 1. Toggle Lights
+	for _, item in ipairs(venueLightsList) do
+		item.instance.Enabled = shouldBeOn and item.origEnabled or false
+	end
+
+	-- 2. Toggle Beams
+	for _, item in ipairs(venueBeamParts) do
+		if item.instance:IsA("Beam") then
+			item.instance.Enabled = shouldBeOn
+		else
+			item.instance.Transparency = shouldBeOn and item.origTrans or 1
+		end
+	end
+
+	-- 3. Toggle Fixtures (Lenses, Truss Pars, Uplights)
+	for _, item in ipairs(venueFixtureParts) do
+		if shouldBeOn then
+			item.instance.Material = item.origMat
+			item.instance.Color = item.origCol
+		else
+			item.instance.Material = Enum.Material.SmoothPlastic
+			item.instance.Color = Color3.fromRGB(35, 35, 40)
+		end
+	end
+
+	-- 4. Toggle Neon Displays, LED strips, Street Lamp bulbs, Floodlight panels
+	for _, item in ipairs(venueNeonParts) do
+		if shouldBeOn then
+			item.instance.Material = item.origMat
+			item.instance.Color = item.origCol
+		else
+			item.instance.Material = Enum.Material.SmoothPlastic
+			item.instance.Color = Color3.fromRGB(40, 40, 45)
+		end
+	end
+
+	workspace:SetAttribute("StageLightsOn", shouldBeOn)
+	workspace:SetAttribute("VenueLightsOn", shouldBeOn)
 end
 
 -- Warna lampu panggung: Siklus halus Cyan -> Biru -> Magenta -> Ungu -> Warm White
@@ -148,11 +250,52 @@ for _, d in ipairs(root.Lighting:GetChildren()) do
 	if d.Name == "MidTrussPar" then table.insert(pars, d) end
 end
 table.sort(pars, function(a, b) return a.Position.X < b.Position.X end)
-local halo = backdrop:FindFirstChild("RingHalo")
+
 local stripMid = panelsFolder:FindFirstChild("LEDStripMid")
 local fogEmitters = {}
 for _, d in ipairs(fogFolder:GetDescendants()) do
 	if d:IsA("ParticleEmitter") then table.insert(fogEmitters, d) end
+end
+
+-- ===== BACKDROP SMOOTH RINGS & DYNAMIC EQUALIZER =====
+local outerParts = {}
+local midParts = {}
+local innerParts = {}
+
+local outerFolder = backdrop:FindFirstChild("OuterRing")
+if outerFolder then
+	for _, p in ipairs(outerFolder:GetChildren()) do
+		if p:IsA("BasePart") then table.insert(outerParts, p) end
+	end
+end
+
+local midFolder = backdrop:FindFirstChild("MiddleRing")
+if midFolder then
+	for _, p in ipairs(midFolder:GetChildren()) do
+		if p:IsA("BasePart") then table.insert(midParts, p) end
+	end
+end
+
+local innerFolder = backdrop:FindFirstChild("InnerRing")
+if innerFolder then
+	for _, p in ipairs(innerFolder:GetChildren()) do
+		if p:IsA("BasePart") then table.insert(innerParts, p) end
+	end
+end
+
+local displayBoard = backdrop:FindFirstChild("CircularDisplayBoard")
+local centerGui = displayBoard and displayBoard:FindFirstChild("CenterVisualizerGui")
+local circlePortal = centerGui and centerGui:FindFirstChild("CirclePortal")
+local eqContainer = circlePortal and circlePortal:FindFirstChild("EQContainer")
+local eqBars = {}
+if eqContainer then
+	for _, b in ipairs(eqContainer:GetChildren()) do
+		if b:IsA("Frame") and string.sub(b.Name, 1, 3) == "Bar" then
+			local num = tonumber(string.sub(b.Name, 4)) or 1
+			table.insert(eqBars, {frame = b, index = num, baseH = 0.35 + 0.45 * sin((num / 11) * math.pi)})
+		end
+	end
+	table.sort(eqBars, function(a, b) return a.index < b.index end)
 end
 
 -- ===== LAYAR TICKER MARQUEE ("Selamat datang AURALISM") =====
@@ -208,6 +351,7 @@ local lastSlow = 0
 local wasActive = nil
 
 local function setStageOff()
+	setVenueLighting(false)
 	for _, r in ipairs(rigs) do
 		if r.spot then r.spot.Enabled = false end
 		if r.beam then r.beam.Enabled = false end
@@ -228,10 +372,6 @@ local function setStageOff()
 		p.Material = Enum.Material.SmoothPlastic
 		p.Color = Color3.fromRGB(35, 35, 40)
 	end
-	if halo then
-		halo.Material = Enum.Material.SmoothPlastic
-		halo.Color = Color3.fromRGB(30, 30, 35)
-	end
 	if stripMid then
 		stripMid.Material = Enum.Material.SmoothPlastic
 		stripMid.Color = Color3.fromRGB(30, 30, 35)
@@ -242,9 +382,26 @@ local function setStageOff()
 	for _, m in ipairs(marqueeScreens) do
 		m.gui.Enabled = false
 	end
+	-- Backdrop Off
+	for _, p in ipairs(outerParts) do
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = Color3.fromRGB(30, 35, 45)
+	end
+	for _, p in ipairs(midParts) do
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = Color3.fromRGB(25, 30, 40)
+	end
+	for _, p in ipairs(innerParts) do
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = Color3.fromRGB(30, 25, 40)
+	end
+	if centerGui then
+		centerGui.Enabled = false
+	end
 end
 
 local function restoreStageOn()
+	setVenueLighting(true)
 	for _, r in ipairs(rigs) do
 		if r.spot then r.spot.Enabled = true end
 		if r.beam then r.beam.Enabled = true end
@@ -255,11 +412,22 @@ local function restoreStageOn()
 	for _, p in ipairs(panels) do p.Material = Enum.Material.Neon end
 	for _, s in ipairs(sideLeds) do s.Material = Enum.Material.Neon end
 	for _, p in ipairs(pars) do p.Material = Enum.Material.Neon end
-	if halo then halo.Material = Enum.Material.Neon end
 	if stripMid then stripMid.Material = Enum.Material.Neon end
 	for _, e in ipairs(fogEmitters) do e.Enabled = true end
 	for _, m in ipairs(marqueeScreens) do
 		m.gui.Enabled = true
+	end
+	for _, p in ipairs(outerParts) do
+		p.Material = Enum.Material.Neon
+	end
+	for _, p in ipairs(midParts) do
+		p.Material = Enum.Material.Neon
+	end
+	for _, p in ipairs(innerParts) do
+		p.Material = Enum.Material.Neon
+	end
+	if centerGui then
+		centerGui.Enabled = true
 	end
 end
 
@@ -312,7 +480,19 @@ RunService.RenderStepped:Connect(function()
 		ballLight.Color = lightColor(t, 0.5)
 	end
 
-	-- 3. Visualizer LED Panels & Par Lights (~15 Hz)
+	-- 3. Dynamic Audio Equalizer Bars Animation (~60 FPS)
+	if #eqBars > 0 then
+		local beat = max(0, sin(t * 3.14159 * 2.2)) ^ 4 * 0.25
+		for _, item in ipairs(eqBars) do
+			local i = item.index
+			local freqSpeed = 3.2 + (i * 0.35)
+			local bounce = 0.20 + 0.50 * abs(sin(t * freqSpeed + (i * 0.75)))
+			local h = clamp(bounce + beat * (1 - abs(i - 6) / 6), 0.15, 0.96)
+			item.frame.Size = UDim2.new(item.frame.Size.X.Scale, item.frame.Size.X.Offset, h, 0)
+		end
+	end
+
+	-- 4. Visualizer LED Panels, Ring Colors & Par Lights (~15 Hz)
 	if t - lastSlow > 0.066 then
 		lastSlow = t
 		for _, p in ipairs(panels) do
@@ -328,15 +508,22 @@ RunService.RenderStepped:Connect(function()
 			local on = (math.floor(t * 5) + i) % 4 == 0
 			p.Color = on and Color3.fromRGB(255, 255, 255) or base
 		end
-		if halo then halo.Color = base end
 		if stripMid then stripMid.Color = base end
 		local fogCol = Color3.fromHSV(0.5 + 0.25 * (0.5 + 0.5 * sin(t * 0.35)), 0.4, 1)
 		for _, e in ipairs(fogEmitters) do
 			e.Color = ColorSequence.new(fogCol)
 		end
+
+		-- Halus: Cincin neon panggung bernafas lembut (breathing glow)
+		local outerCol = hueColor(t, 0.0, 0.85)
+		local midCol = hueColor(t, 0.5, 0.85)
+		local innerCol = hueColor(t, 1.2, 0.90)
+		for _, p in ipairs(outerParts) do p.Color = outerCol end
+		for _, p in ipairs(midParts) do p.Color = midCol end
+		for _, p in ipairs(innerParts) do p.Color = innerCol end
 	end
 
-	-- 4. Animasi Scrolling Ticker Marquee ("Selamat datang AURALISM")
+	-- 5. Animasi Scrolling Ticker Marquee ("Selamat datang AURALISM")
 	local glowCol = hueColor(t, 0.2, 0.9)
 	for _, m in ipairs(marqueeScreens) do
 		local offset = (t * m.speed) % m.unitWidth
