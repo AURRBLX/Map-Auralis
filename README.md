@@ -351,7 +351,7 @@ roblox-night-concert-basketball/
 
 ### Cara 1: Menggunakan Script Otomatis (Paling Mudah)
 1. Buka folder proyek di Windows Explorer:
-   `C:\Users\Haidar\.gemini\antigravity\scratch\roblox-night-concert-basketball`
+   `sesuaikan path masing-masing`
 2. Klik ganda berkas **`push_to_github.bat`**.
 3. Jika Git belum terpasang, script akan otomatis menawarkan instalasi via `winget` (cukup tekan `Y`).
 4. Masukkan pesan commit dan URL repository GitHub Anda saat diminta.
